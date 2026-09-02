@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b0d0a;
+  --surface: #15180f;
+  --surface-raised: #1e2216;
+  --hairline: rgba(244, 240, 228, 0.08);
+  --hairline-strong: rgba(244, 240, 228, 0.15);
+  --foreground: #f4f0e4;
+  --muted: #9c9686;
+  --accent: #e2622c;
+  --accent-foreground: #1a0d05;
+  --accent-soft: #9c4520;
+  --danger: #c1453a;
+  --success: #4f8f5f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--hairline);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-display: var(--font-oswald);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
+}
+
+* {
+  border-color: var(--hairline);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* ── Editorial panel: replaces hard-bordered boxes with a soft raised
+   surface + hairline top rule + shadow, so content reads as a card
+   without drawing a rectangle around it. ── */
+.panel {
+  background: var(--surface);
+  border-top: 1px solid var(--hairline-strong);
+  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Media scrim: gradient overlay so text can sit directly on imagery
+   instead of living in a separate boxed caption area. ── */
+.scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(7, 8, 5, 0.92) 0%,
+    rgba(7, 8, 5, 0.55) 38%,
+    rgba(7, 8, 5, 0) 75%
+  );
+}
+.scrim-top {
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 8, 5, 0.7) 0%,
+    rgba(7, 8, 5, 0) 60%
+  );
+}
+
+/* Thin gold rule used under eyebrow labels instead of boxed headers */
+.rule-accent {
+  position: relative;
+}
+.rule-accent::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: 0.85rem;
+  background: linear-gradient(to right, var(--accent), transparent);
+}
+
+/* Spotlight hover: dim siblings, brighten the hovered card */
+.spotlight-group:hover > .spotlight-card {
+  opacity: 0.4;
+  filter: saturate(0.55);
+}
+.spotlight-group > .spotlight-card:hover {
+  opacity: 1 !important;
+  filter: none !important;
+}
+.spotlight-card {
+  transition: opacity 500ms ease, filter 500ms ease, transform 500ms ease;
+}
+
+/* Scroll reveal */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  animation: reveal-up 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Fine grain texture overlay for hero/dark sections */
+.grain {
+  position: relative;
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Faint blueprint grid used behind placeholder product art */
+.blueprint-grid {
+  background-image:
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.font-serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-optical-sizing: auto;
+}
+
+/* Auto-scrolling marquee for brand strip */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee-scroll 38s linear infinite;
+}
+.marquee-row:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-soft);
+}
