@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ScaleVault
 
-## Getting Started
+A diecast & collectible car storefront for the Indian market — Next.js
+(App Router), Supabase (database/auth/storage), Razorpay (payments).
 
-First, run the development server:
+**Live:** https://scalevault-ten.vercel.app
+
+## Start here
+
+- [PROJECT.md](PROJECT.md) — current state: what's deployed, what's
+  configured, what's still open.
+- [DEPLOYMENT.md](DEPLOYMENT.md) — setting this up from zero (new
+  Supabase project, GitHub, Vercel).
+- [docs/MANAGING_LISTINGS.md](docs/MANAGING_LISTINGS.md) — day-to-day:
+  adding/editing products, brands, categories, getting admin access.
+- [docs/RAZORPAY_SETUP.md](docs/RAZORPAY_SETUP.md) — turning on real
+  payments.
+
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You'll need a
+`.env.local` with Supabase credentials — see PROJECT.md for which
+variables and DEPLOYMENT.md for where to get them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js App Router + Turbopack — note `AGENTS.md`, which points at
+  `node_modules/next/dist/docs/` for this pinned version's actual API
+  before assuming anything from training data.
+- Supabase: Postgres + RLS, auth, storage (`supabase/schema.sql`,
+  `supabase/seed.sql`).
+- Razorpay for checkout (`src/app/checkout`, `src/app/api/checkout`,
+  `src/app/api/razorpay/webhook`).
+- Tailwind v4 design tokens in `src/app/globals.css`; typography is
+  Instrument Serif + Archivo + IBM Plex Mono.
