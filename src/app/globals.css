@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0d0a;
-  --surface: #15180f;
-  --surface-raised: #1e2216;
-  --hairline: rgba(244, 240, 228, 0.08);
-  --hairline-strong: rgba(244, 240, 228, 0.15);
-  --foreground: #f4f0e4;
-  --muted: #9c9686;
-  --accent: #e2622c;
-  --accent-foreground: #1a0d05;
-  --accent-soft: #9c4520;
-  --danger: #c1453a;
-  --success: #4f8f5f;
+  --background: #fafafa;
+  --surface: #ededee;
+  --surface-raised: #f2f2f3;
+  --hairline: rgba(26, 27, 29, 0.09);
+  --hairline-strong: rgba(26, 27, 29, 0.16);
+  --foreground: #1a1b1d;
+  --muted: #5c5f64;
+  --accent: #7b6142;
+  --accent-foreground: #fafafa;
+  --accent-soft: #9c8262;
+  --danger: #a8402f;
+  --success: #3f7a52;
 }
 
 @theme inline {
@@ -27,9 +27,10 @@
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-success: var(--success);
-  --font-display: var(--font-oswald);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-fraunces);
+  --font-display: var(--font-instrument-serif);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-plex-mono);
+  --font-serif: var(--font-instrument-serif);
 }
 
 * {
@@ -57,7 +58,7 @@ body {
 .panel {
   background: var(--surface);
   border-top: 1px solid var(--hairline-strong);
-  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 48px -32px rgba(26, 27, 29, 0.18);
 }
 
 /* ── Media scrim: gradient overlay so text can sit directly on imagery
@@ -65,20 +66,20 @@ body {
 .scrim-bottom {
   background: linear-gradient(
     to top,
-    rgba(7, 8, 5, 0.92) 0%,
-    rgba(7, 8, 5, 0.55) 38%,
-    rgba(7, 8, 5, 0) 75%
+    rgba(26, 27, 29, 0.85) 0%,
+    rgba(26, 27, 29, 0.45) 38%,
+    rgba(26, 27, 29, 0) 75%
   );
 }
 .scrim-top {
   background: linear-gradient(
     to bottom,
-    rgba(7, 8, 5, 0.7) 0%,
-    rgba(7, 8, 5, 0) 60%
+    rgba(26, 27, 29, 0.6) 0%,
+    rgba(26, 27, 29, 0) 60%
   );
 }
 
-/* Thin gold rule used under eyebrow labels instead of boxed headers */
+/* Thin bronze rule used under eyebrow labels instead of boxed headers */
 .rule-accent {
   position: relative;
 }
@@ -93,8 +94,8 @@ body {
 
 /* Spotlight hover: dim siblings, brighten the hovered card */
 .spotlight-group:hover > .spotlight-card {
-  opacity: 0.4;
-  filter: saturate(0.55);
+  opacity: 0.5;
+  filter: saturate(0.7);
 }
 .spotlight-group > .spotlight-card:hover {
   opacity: 1 !important;
@@ -104,7 +105,21 @@ body {
   transition: opacity 500ms ease, filter 500ms ease, transform 500ms ease;
 }
 
-/* Scroll reveal */
+/* Scroll reveal — paired with the ScrollReveal client component, which
+   toggles .is-in via IntersectionObserver once the element enters view.
+   Scoped under .motion-ready (set on <html> once JS mounts) so content
+   stays visible by default if JS never runs. */
+.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s cubic-bezier(0.16, 0.84, 0.28, 1),
+    transform 0.9s cubic-bezier(0.16, 0.84, 0.28, 1);
+}
+.motion-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
 @keyframes reveal-up {
   from {
     opacity: 0;
@@ -119,25 +134,16 @@ body {
   animation: reveal-up 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Fine grain texture overlay for hero/dark sections */
-.grain {
-  position: relative;
-}
-.grain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Faint blueprint grid used behind placeholder product art */
-.blueprint-grid {
-  background-image:
-    linear-gradient(var(--hairline) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
-  background-size: 28px 28px;
+/* Diagonal hatch placeholder — stands in for a studio product photo before
+   real imagery is uploaded; reads as an intentional "shot to be taken"
+   marker rather than a broken image. */
+.hatch {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    118deg,
+    var(--hairline-strong) 0 9px,
+    transparent 9px 24px
+  );
 }
 
 .text-balance {
@@ -148,6 +154,10 @@ body {
   font-family: var(--font-serif);
   font-style: italic;
   font-optical-sizing: auto;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 /* Auto-scrolling marquee for brand strip */
@@ -164,6 +174,14 @@ body {
 }
 .marquee-row:hover .marquee-track {
   animation-play-state: paused;
+}
+
+/* Horizontal drag-scroll rail (pointer-drag handled by ScrollRail) */
+.rail {
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
 }
 
 ::-webkit-scrollbar {

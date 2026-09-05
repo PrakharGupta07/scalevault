@@ -20,7 +20,7 @@ export function StorySection() {
   return (
     <section id="story" className="relative overflow-hidden border-b border-border bg-surface">
       <div className="mx-auto max-w-5xl px-4 py-24 sm:px-6 lg:px-8">
-        <p className="rule-accent font-display text-xs uppercase tracking-[0.3em] text-accent">
+        <p className="rule-accent font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
           The ScaleVault Story
         </p>
         <h2 className="text-balance mt-6 max-w-2xl font-serif-italic text-3xl leading-tight text-foreground sm:text-4xl">
@@ -31,6 +31,7 @@ export function StorySection() {
           {CHAPTERS.map((chapter, i) => (
             <div
               key={chapter.number}
+              data-reveal
               className={`relative grid gap-6 md:grid-cols-12 md:items-start ${
                 i % 2 === 1 ? "md:text-right" : ""
               }`}
@@ -48,7 +49,7 @@ export function StorySection() {
                   i % 2 === 1 ? "md:order-1" : ""
                 } md:-mt-4`}
               >
-                <h3 className="font-display text-2xl uppercase tracking-wide text-foreground">
+                <h3 className="font-display text-3xl text-foreground">
                   {chapter.title}
                 </h3>
                 <p className="mt-4 max-w-xl text-base leading-relaxed text-muted md:ml-auto">

@@ -21,7 +21,7 @@ export function BrandBadge({
 
   return (
     <span
-      className={`inline-block border-b-2 font-display uppercase ${sizes[size]}`}
+      className={`inline-block border-b-2 font-mono uppercase ${sizes[size]}`}
       style={{ borderColor: accentColor, color: accentColor }}
     >
       {name}

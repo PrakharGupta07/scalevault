@@ -5,10 +5,10 @@ export const metadata = { title: "About — ScaleVault" };
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
-      <p className="font-display text-xs uppercase tracking-[0.25em] text-accent">
+      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">
         Our Story
       </p>
-      <h1 className="mt-1 font-display text-4xl uppercase tracking-wide text-foreground">
+      <h1 className="mt-2 font-display text-5xl text-foreground">
         About ScaleVault
       </h1>
 
@@ -35,7 +35,7 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="aspect-square border border-border">
-          <ProductArt accentColor="#e2622c" className="h-full w-full" />
+          <ProductArt accentColor="#7b6142" className="h-full w-full" />
         </div>
       </div>
     </div>

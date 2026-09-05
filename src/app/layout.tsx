@@ -1,28 +1,29 @@
 import type { Metadata } from "next";
-import { Oswald, Inter, Fraunces } from "next/font/google";
+import { Instrument_Serif, Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Analytics } from "@/components/Analytics";
+import { MotionController } from "@/components/motion/MotionController";
 
-const oswald = Oswald({
-  variable: "--font-oswald",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
   style: ["normal", "italic"],
-  weight: "variable",
-  axes: ["opsz", "SOFT", "WONK"],
+  weight: "400",
+});
+
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -36,10 +37,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${oswald.variable} ${inter.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${archivo.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <Analytics />
+        <MotionController />
         <CartProvider>
           <Header />
           <main className="flex-1">{children}</main>

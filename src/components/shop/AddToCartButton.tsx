@@ -26,7 +26,7 @@ export function AddToCartButton({
         slug: product.slug,
         name: product.name,
         brandName: brand?.name ?? "",
-        accentColor: brand?.accent_color ?? "#e2622c",
+        accentColor: brand?.accent_color ?? "#7b6142",
         image: product.images[0] ?? null,
         price: product.price,
         stockQty: product.stock_qty,

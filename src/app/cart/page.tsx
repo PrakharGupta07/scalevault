@@ -16,7 +16,7 @@ export default function CartPage() {
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-2xl uppercase tracking-wide text-foreground">
+        <h1 className="font-display text-4xl text-foreground">
           Your cart is empty
         </h1>
         <p className="mt-3 text-sm text-muted">
@@ -33,12 +33,12 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-      <h1 className="mb-8 font-display text-3xl uppercase tracking-wide text-foreground">
+      <h1 className="mb-8 font-display text-4xl text-foreground">
         Your Cart
       </h1>
 
       {remaining > 0 && (
-        <p className="mb-6 bg-surface px-4 py-3 text-sm text-accent">
+        <p className="mb-6 bg-surface px-4 py-3 font-mono text-xs uppercase tracking-[0.06em] text-accent">
           Add {formatINR(remaining)} more to unlock free shipping.
         </p>
       )}
@@ -66,11 +66,13 @@ export default function CartPage() {
                 <div>
                   <Link
                     href={`/product/${line.slug}`}
-                    className="font-display text-sm uppercase tracking-wide text-foreground hover:text-accent"
+                    className="font-display text-xl text-foreground hover:text-accent"
                   >
                     {line.name}
                   </Link>
-                  <p className="text-xs text-muted">{line.brandName}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                    {line.brandName}
+                  </p>
                 </div>
                 <button
                   onClick={() => removeItem(line.productId)}
@@ -100,7 +102,7 @@ export default function CartPage() {
                     <Plus size={12} />
                   </button>
                 </div>
-                <span className="text-sm text-foreground">
+                <span className="font-mono text-sm text-foreground">
                   {formatINR(line.price * line.qty)}
                 </span>
               </div>
@@ -109,7 +111,7 @@ export default function CartPage() {
         ))}
       </div>
 
-      <div className="panel mt-10 ml-auto max-w-sm space-y-3 p-6">
+      <div className="panel mt-10 ml-auto max-w-sm space-y-3 p-6 font-mono">
         <div className="flex justify-between text-sm text-muted">
           <span>Subtotal</span>
           <span>{formatINR(subtotal)}</span>
@@ -128,7 +130,7 @@ export default function CartPage() {
         >
           Checkout
         </Link>
-        <p className="text-center text-[11px] text-muted">
+        <p className="text-center text-[11px] uppercase tracking-[0.1em] text-muted">
           Ships within India only
         </p>
       </div>

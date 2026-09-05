@@ -41,10 +41,10 @@ export default async function ShopPage({
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <p className="font-display text-xs uppercase tracking-[0.25em] text-accent">
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">
           The Full Collection
         </p>
-        <h1 className="mt-1 font-display text-3xl uppercase tracking-wide text-foreground">
+        <h1 className="mt-2 font-display text-4xl text-foreground">
           Shop All Cars
         </h1>
       </div>

@@ -13,21 +13,21 @@ export default async function BrandPage({ params }: { params: Params }) {
 
   return (
     <div>
-      <section className="grain relative overflow-hidden border-b border-border">
+      <section className="relative overflow-hidden border-b border-border">
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage: `radial-gradient(circle at 75% 30%, ${brand.accent_color}22, transparent 55%)`,
+            backgroundImage: `radial-gradient(circle at 75% 30%, ${brand.accent_color}16, transparent 55%)`,
           }}
         />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <span
-            className="inline-block border px-4 py-2 font-display text-sm uppercase tracking-[0.25em]"
+            className="inline-block rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.25em]"
             style={{ borderColor: `${brand.accent_color}66`, color: brand.accent_color }}
           >
             {brand.name}
           </span>
-          <p className="mt-6 max-w-xl font-display text-2xl uppercase tracking-wide text-foreground">
+          <p className="mt-6 max-w-xl font-display text-4xl text-foreground">
             {brand.tagline}
           </p>
           <p className="mt-4 max-w-xl text-sm text-muted">

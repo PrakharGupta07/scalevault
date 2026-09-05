@@ -18,7 +18,7 @@ const emptyForm = {
   slug: "",
   tagline: "",
   description: "",
-  accent_color: "#e2622c",
+  accent_color: "#7b6142",
 };
 
 export default function AdminBrandsPage() {

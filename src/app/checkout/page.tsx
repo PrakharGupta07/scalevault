@@ -130,7 +130,7 @@ export default function CheckoutPage() {
         name: "ScaleVault",
         description: `Order ${data.orderNumber}`,
         prefill: { name: address.fullName, email, contact: address.phone },
-        theme: { color: "#e2622c" },
+        theme: { color: "#7b6142" },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -178,13 +178,13 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <h1 className="mb-10 font-display text-3xl uppercase tracking-wide text-foreground">
+      <h1 className="mb-10 font-display text-4xl text-foreground">
         Checkout
       </h1>
 
-      <div className="grid gap-10 md:grid-cols-[1fr_360px]">
+      <div className="grid gap-10 font-mono md:grid-cols-[1fr_360px]">
         <form onSubmit={handlePay} className="space-y-4">
-          <p className="font-display text-xs uppercase tracking-[0.15em] text-muted">
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">
             Shipping Address — India Only
           </p>
           <input
@@ -265,7 +265,7 @@ export default function CheckoutPage() {
         </form>
 
         <div className="panel h-fit space-y-3 p-6">
-          <p className="font-display text-xs uppercase tracking-[0.15em] text-muted">
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">
             Order Summary
           </p>
           {lines.map((line) => (

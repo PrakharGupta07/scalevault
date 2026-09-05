@@ -4,7 +4,7 @@ import { ORDER_STATUS_LABELS } from "@/lib/db-types";
 const STATUS_COLORS: Record<OrderStatus, string> = {
   pending_payment: "#9a978f",
   paid: "#4a8f6d",
-  processing: "#e2622c",
+  processing: "#7b6142",
   shipped: "#5b8fd4",
   delivered: "#4a8f6d",
   cancelled: "#b5453a",

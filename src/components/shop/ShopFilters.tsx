@@ -33,7 +33,7 @@ export function ShopFilters({
   }
 
   const selectClasses =
-    "border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none";
+    "rounded-full border border-border bg-background px-4 py-2 font-mono text-xs uppercase tracking-[0.08em] text-foreground focus:border-accent focus:outline-none";
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border pb-6">
