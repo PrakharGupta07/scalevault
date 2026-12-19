@@ -7,6 +7,7 @@ const NAV = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/brands", label: "Brands" },
   { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/notifications", label: "Drop alerts" },
 ];
 
 export default function AdminPanelLayout({ children }: { children: React.ReactNode }) {

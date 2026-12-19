@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { PushOptIn } from "@/components/pwa/PushOptIn";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
-        <div>
-          <p className="max-w-[20ch] font-display text-2xl leading-[1.05] text-foreground">
+    <footer className="relative border-t border-border bg-gradient-to-b from-[#0d0d0d] to-[#060606]">
+      <div className="rule-gold" />
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 grid-cols-2 md:grid-cols-4 lg:px-8">
+        <div className="col-span-2 md:col-span-1">
+          <p className="text-gilded font-display text-xl uppercase tracking-[0.4em]">Scalevault</p>
+          <p className="mt-4 max-w-[22ch] font-display text-2xl italic leading-[1.1] text-foreground">
             Own fewer. Know each one.
           </p>
           <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
@@ -64,19 +67,27 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
             One email a month
           </p>
-          <div className="mt-3.5 flex items-center gap-3 border-b border-border py-3">
-            <span className="flex-1 text-sm text-muted">you@email.com</span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+          <form action="/contact" className="mt-3.5 flex items-center gap-3 border-b border-accent/40 py-2.5">
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="you@email.com"
+              aria-label="Email address"
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
+            />
+            <button type="submit" className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
               Join
-            </span>
-          </div>
+            </button>
+          </form>
           <p className="mt-3 text-xs leading-relaxed text-muted">
             New arrivals, restocks, and the odd story worth telling.
           </p>
+          <PushOptIn className="mt-5" />
         </div>
       </div>
       <div className="border-t border-border px-4 py-4 text-center font-mono text-[10px] uppercase tracking-[0.15em] text-muted sm:px-6 lg:px-8">

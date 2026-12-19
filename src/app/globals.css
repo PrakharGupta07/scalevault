@@ -1,18 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --surface: #ededee;
-  --surface-raised: #f2f2f3;
-  --hairline: rgba(26, 27, 29, 0.09);
-  --hairline-strong: rgba(26, 27, 29, 0.16);
-  --foreground: #1a1b1d;
-  --muted: #5c5f64;
-  --accent: #7b6142;
-  --accent-foreground: #fafafa;
-  --accent-soft: #9c8262;
-  --danger: #a8402f;
-  --success: #3f7a52;
+  /* Noir — black lacquer, warm gold, showroom light */
+  --background: #0a0a0a;
+  --surface: #141414;
+  --surface-raised: #1b1b1b;
+  --hairline: rgba(236, 226, 205, 0.09);
+  --hairline-strong: rgba(236, 226, 205, 0.18);
+  --foreground: #f3eee4;
+  --muted: #a39d92;
+  --accent: #d4af6a;
+  --accent-foreground: #0a0a0a;
+  --accent-soft: #b8924a;
+  --gold-1: #f6e3b0;
+  --gold-2: #d4af6a;
+  --gold-3: #9c7a3c;
+  --festive: #b3202e;
+  --danger: #e0614f;
+  --success: #6fbf86;
+  color-scheme: dark;
+}
+
+/* Christmas: same black ground, gold joined by deep berry red */
+html[data-season="christmas"] {
+  --festive: #c0283a;
+  --surface: #151213;
 }
 
 @theme inline {
@@ -27,10 +39,11 @@
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-success: var(--success);
-  --font-display: var(--font-instrument-serif);
-  --font-sans: var(--font-archivo);
-  --font-mono: var(--font-plex-mono);
-  --font-serif: var(--font-instrument-serif);
+  --color-festive: var(--festive);
+  --font-display: var(--font-bodoni);
+  --font-sans: var(--font-manrope);
+  --font-mono: var(--font-manrope);
+  --font-serif: var(--font-bodoni);
 }
 
 * {
@@ -58,7 +71,7 @@ body {
 .panel {
   background: var(--surface);
   border-top: 1px solid var(--hairline-strong);
-  box-shadow: 0 24px 48px -32px rgba(26, 27, 29, 0.18);
+  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, 0.6);
 }
 
 /* ── Media scrim: gradient overlay so text can sit directly on imagery
@@ -66,16 +79,16 @@ body {
 .scrim-bottom {
   background: linear-gradient(
     to top,
-    rgba(26, 27, 29, 0.85) 0%,
-    rgba(26, 27, 29, 0.45) 38%,
-    rgba(26, 27, 29, 0) 75%
+    rgba(10, 10, 10, 0.9) 0%,
+    rgba(10, 10, 10, 0.5) 38%,
+    rgba(10, 10, 10, 0) 75%
   );
 }
 .scrim-top {
   background: linear-gradient(
     to bottom,
-    rgba(26, 27, 29, 0.6) 0%,
-    rgba(26, 27, 29, 0) 60%
+    rgba(10, 10, 10, 0.7) 0%,
+    rgba(10, 10, 10, 0) 60%
   );
 }
 
@@ -134,17 +147,9 @@ body {
   animation: reveal-up 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Diagonal hatch placeholder — stands in for a studio product photo before
+/* (hatch placeholder now lives in @layer components) — stands in for a studio product photo before
    real imagery is uploaded; reads as an intentional "shot to be taken"
    marker rather than a broken image. */
-.hatch {
-  background-color: var(--surface);
-  background-image: repeating-linear-gradient(
-    118deg,
-    var(--hairline-strong) 0 9px,
-    transparent 9px 24px
-  );
-}
 
 .text-balance {
   text-wrap: balance;
@@ -156,8 +161,10 @@ body {
   font-optical-sizing: auto;
 }
 
+/* "mono" labels are now tracked Manrope with tabular figures */
 .font-mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Auto-scrolling marquee for brand strip */
@@ -197,4 +204,174 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-soft);
+}
+
+/* ───────────────────────── Noir system ───────────────────────── */
+
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(212, 175, 106, 0.07), transparent 70%),
+    var(--background);
+}
+
+.font-display {
+  font-optical-sizing: auto;
+}
+
+/* Hairline that fades to gold at the centre */
+.rule-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-2), transparent);
+  opacity: 0.55;
+}
+
+/* Showroom spotlight for the hero */
+.noir-hero {
+  background:
+    radial-gradient(60% 70% at 72% 40%, rgba(212, 175, 106, 0.16), transparent 70%),
+    radial-gradient(40% 50% at 15% 90%, rgba(212, 175, 106, 0.06), transparent 70%),
+    linear-gradient(180deg, #0d0d0d 0%, #0a0a0a 100%);
+}
+html[data-season="christmas"] .noir-hero {
+  background:
+    radial-gradient(55% 65% at 72% 40%, rgba(212, 175, 106, 0.18), transparent 70%),
+    radial-gradient(45% 55% at 10% 85%, rgba(192, 40, 58, 0.22), transparent 70%),
+    linear-gradient(180deg, #0f0b0c 0%, #0a0a0a 100%);
+}
+
+/* Season switches: render both, hide the one not in season */
+html:not([data-season="christmas"]) .only-xmas { display: none !important; }
+html[data-season="christmas"] .only-std { display: none !important; }
+
+/* Snowfall (Christmas). Flakes are spans placed by <Snowfall/> */
+.snowfall {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.snowfall span {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 45%, transparent 70%);
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 30px), 110vh, 0); opacity: 0.2; }
+}
+
+/* Fairy lights strung under the header */
+.fairy-lights {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1rem;
+  height: 14px;
+  background:
+    radial-gradient(120% 14px at 50% -6px, transparent 9px, rgba(236, 226, 205, 0.18) 10px, transparent 11px);
+  background-size: 64px 14px;
+}
+.fairy-lights i {
+  width: 6px;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--gold-1);
+  box-shadow: 0 0 10px 2px rgba(246, 227, 176, 0.7);
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.fairy-lights i:nth-child(3n) { background: #ff5a6a; box-shadow: 0 0 10px 2px rgba(255, 90, 106, 0.7); animation-delay: 0.8s; }
+.fairy-lights i:nth-child(3n + 1) { animation-delay: 1.6s; }
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Gentle float for the hero showpiece */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.float-slow { animation: float-y 7s ease-in-out infinite; }
+
+/* Mobile: leave room for the bottom tab bar */
+@media (max-width: 767px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall, .fairy-lights i, .text-gilded-animate, .float-slow, .marquee-track {
+    animation: none !important;
+  }
+  .snowfall { display: none; }
+}
+
+@layer components {
+/* Gilded text: a brushed-gold gradient clipped to the glyphs */
+.text-gilded {
+  background: linear-gradient(
+    100deg,
+    var(--gold-3) 0%,
+    var(--gold-2) 22%,
+    var(--gold-1) 45%,
+    var(--gold-2) 62%,
+    var(--gold-3) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes gild-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+.text-gilded-animate {
+  animation: gild-sweep 6s ease-in-out infinite alternate;
+}
+
+/* Gold gradient fill for primary buttons and badges */
+.bg-gilded {
+  background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 45%, var(--gold-3) 100%);
+  color: var(--accent-foreground);
+}
+.bg-gilded:hover {
+  background: linear-gradient(135deg, #fff1c9 0%, var(--gold-1) 40%, var(--gold-2) 100%);
+}
+
+/* Lacquered card: soft vertical gradient + hairline */
+.card-noir {
+  background: linear-gradient(180deg, #171717 0%, #101010 100%);
+  border: 1px solid var(--hairline);
+  transition: border-color 400ms ease, transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 500ms ease;
+}
+.card-noir:hover {
+  border-color: rgba(212, 175, 106, 0.45);
+  box-shadow: 0 30px 60px -30px rgba(212, 175, 106, 0.25);
+}
+
+/* Placeholder art on black */
+.hatch {
+  background-color: #121212;
+  background-image:
+    radial-gradient(70% 60% at 50% 35%, rgba(212, 175, 106, 0.08), transparent 70%),
+    repeating-linear-gradient(118deg, rgba(236, 226, 205, 0.05) 0 1px, transparent 1px 14px);
+}
+
+/* Horizontal chip rail (mobile filters, scales) */
+.chip-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chip-rail::-webkit-scrollbar { display: none; }
+.chip-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+
 }

@@ -6,7 +6,7 @@
  * this is never shown.
  */
 export function ProductArt({
-  accentColor = "#7b6142",
+  accentColor = "#d4af6a",
   label = "Studio shot pending",
   scale,
   className = "",
