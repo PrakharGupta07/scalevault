@@ -36,6 +36,10 @@ export type ProductFilters = {
   categorySlug?: string;
   scale?: string;
   inStockOnly?: boolean;
+  limitedOnly?: boolean;
+  q?: string;
+  minPrice?: number;
+  maxPrice?: number;
   sort?: "newest" | "price-asc" | "price-desc" | "featured";
 };
 
@@ -62,6 +66,24 @@ export async function getProducts(filters: ProductFilters = {}) {
   }
   if (filters.inStockOnly) {
     query = query.gt("stock_qty", 0);
+  }
+  if (filters.limitedOnly) {
+    query = query.eq("is_limited_edition", true);
+  }
+  if (filters.minPrice !== undefined && Number.isFinite(filters.minPrice)) {
+    query = query.gte("price", filters.minPrice);
+  }
+  if (filters.maxPrice !== undefined && Number.isFinite(filters.maxPrice)) {
+    query = query.lte("price", filters.maxPrice);
+  }
+  if (filters.q) {
+    // Strip characters that have meaning inside a PostgREST or() filter.
+    const term = filters.q.replace(/[%,()*\\]/g, " ").trim().slice(0, 60);
+    if (term) {
+      query = query.or(
+        `name.ilike.%${term}%,story_blurb.ilike.%${term}%,description.ilike.%${term}%`
+      );
+    }
   }
 
   switch (filters.sort) {
@@ -138,4 +160,17 @@ export async function getBrandsByIds(ids: string[]) {
     .in("id", ids)
     .returns<DbBrand[]>();
   return new Map((data ?? []).map((b) => [b.id, b]));
+}
+
+/** Live product counts per scale, for the "Choose your proportion" band. */
+export async function getScaleCounts() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("products")
+    .select("scale")
+    .eq("status", "active")
+    .returns<{ scale: string }[]>();
+  const counts = new Map<string, number>();
+  (data ?? []).forEach((r) => counts.set(r.scale, (counts.get(r.scale) ?? 0) + 1));
+  return counts;
 }

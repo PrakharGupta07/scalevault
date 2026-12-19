@@ -4,9 +4,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variantClasses: Record<Variant, string> = {
-  primary: "bg-foreground text-background hover:bg-accent",
+  primary: "bg-gilded shadow-[0_10px_30px_-12px_rgba(212,175,106,0.55)]",
   secondary:
-    "bg-transparent text-foreground border border-border hover:border-accent hover:text-accent",
+    "bg-transparent text-foreground border border-[color:var(--hairline-strong)] hover:border-accent hover:text-accent",
   ghost: "bg-transparent text-foreground hover:text-accent border border-transparent",
   danger: "bg-danger text-accent-foreground hover:bg-danger/90",
 };
@@ -22,7 +22,7 @@ export function buttonClasses(
   size: Size = "md",
   className = ""
 ) {
-  return `inline-flex items-center justify-center gap-2 rounded-full font-mono uppercase tracking-[0.18em] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.22em] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
 }
 
 export const Button = forwardRef<
