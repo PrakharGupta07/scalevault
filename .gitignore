@@ -46,3 +46,6 @@ next-env.d.ts
 # design reference exports (not app source)
 *.dc.html
 Luxury toy collectibles website.zip
+
+# local data backups (never commit: repo is public)
+/backups/
