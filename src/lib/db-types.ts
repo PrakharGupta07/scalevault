@@ -38,6 +38,17 @@ export type DbProduct = {
   created_at: string;
 };
 
+export type DbProductVariant = {
+  id: string;
+  product_id: string;
+  name: string;
+  swatch: string | null;
+  stock_qty: number;
+  images: string[];
+  position: number;
+  created_at: string;
+};
+
 export type DbOrder = {
   id: string;
   order_number: string;
@@ -62,6 +73,8 @@ export type DbOrderItem = {
   product_name_snapshot: string;
   price_snapshot: number;
   qty: number;
+  variant_id?: string | null;
+  variant_name_snapshot?: string | null;
 };
 
 export type DbCustomerAddress = {

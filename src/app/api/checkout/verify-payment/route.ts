@@ -47,6 +47,13 @@ export async function POST(request: Request) {
       .returns<DbOrderItem[]>();
 
     for (const item of items ?? []) {
+      if (item.variant_id) {
+        await admin.rpc("decrement_variant_stock", {
+          p_variant_id: item.variant_id,
+          p_qty: item.qty,
+        });
+        continue;
+      }
       if (!item.product_id) continue;
       await admin.rpc("decrement_stock", {
         p_product_id: item.product_id,

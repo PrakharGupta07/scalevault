@@ -109,7 +109,7 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: lines.map((l) => ({ productId: l.productId, qty: l.qty })),
+          items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId ?? null, qty: l.qty })),
           shippingAddress: address,
           email,
         }),
@@ -269,9 +269,10 @@ export default function CheckoutPage() {
             Order Summary
           </p>
           {lines.map((line) => (
-            <div key={line.productId} className="flex justify-between text-sm">
+            <div key={`${line.productId}:${line.variantId ?? ""}`} className="flex justify-between text-sm">
               <span className="text-foreground/80">
-                {line.name} × {line.qty}
+                {line.name}
+                {line.variantName ? ` · ${line.variantName}` : ""} × {line.qty}
               </span>
               <span>{formatINR(line.price * line.qty)}</span>
             </div>

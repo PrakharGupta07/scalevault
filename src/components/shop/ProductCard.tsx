@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { DbBrand, DbProduct } from "@/lib/db-types";
+import type { DbBrand, DbProduct, DbProductVariant } from "@/lib/db-types";
 import { ProductArt } from "@/components/ui/ProductArt";
 import { formatINR } from "@/lib/format";
 
@@ -7,10 +7,12 @@ export function ProductCard({
   product,
   brand,
   priority = false,
+  variants = [],
 }: {
   product: DbProduct;
   brand?: DbBrand | null;
   priority?: boolean;
+  variants?: DbProductVariant[];
 }) {
   const soldOut = product.status === "sold_out" || product.stock_qty === 0;
   const onSale = product.compare_at_price && product.compare_at_price > product.price;
@@ -61,6 +63,19 @@ export function ProductCard({
         <h3 className="mt-1 line-clamp-2 font-display text-[17px] leading-tight text-foreground transition-colors group-hover:text-accent sm:text-[21px]">
           {product.name}
         </h3>
+        {variants.length > 1 && (
+          <div className="mt-2 flex items-center gap-1.5" aria-label={`${variants.length} colours`}>
+            {variants.slice(0, 5).map((v) => (
+              <span
+                key={v.id}
+                title={v.name}
+                className="h-3 w-3 rounded-full border border-white/25"
+                style={{ background: v.swatch ?? "linear-gradient(135deg,#444,#999)" }}
+              />
+            ))}
+            {variants.length > 5 && <span className="font-mono text-[10px] text-muted">+{variants.length - 5}</span>}
+          </div>
+        )}
         <div className="mt-1.5 flex items-baseline gap-2">
           <span className="font-mono text-[12.5px] text-foreground">{formatINR(product.price)}</span>
           {onSale && (

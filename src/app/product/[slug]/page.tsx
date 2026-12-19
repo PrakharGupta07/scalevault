@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getProductBySlug, getRelatedProducts, getBrandsByIds } from "@/lib/queries";
-import { ProductArt } from "@/components/ui/ProductArt";
+import { getProductBySlug, getRelatedProducts, getBrandsByIds, getVariants } from "@/lib/queries";
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { VariantProvider } from "@/components/shop/VariantContext";
+import { VariantPicker } from "@/components/shop/VariantPicker";
+import { ProductGallery } from "@/components/shop/ProductGallery";
 import { formatINR } from "@/lib/format";
 import { FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING_FEE } from "@/lib/types";
 
@@ -26,19 +28,18 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product);
+  const [related, variants] = await Promise.all([getRelatedProducts(product), getVariants(product.id)]);
   const brandIds = [product.brand_id, ...related.map((p) => p.brand_id)].filter((id): id is string => Boolean(id));
   const brandMap = await getBrandsByIds(brandIds);
   const brand = product.brand_id ? brandMap.get(product.brand_id) : undefined;
   const soldOut = product.status === "sold_out" || product.stock_qty === 0;
-  const images = product.images.length > 0 ? product.images : [null];
 
   const specs = [
     { k: "Scale", v: product.scale },
     { k: "Brand", v: brand?.name ?? "—" },
     { k: "Edition", v: product.is_limited_edition ? "Limited" : "Open" },
     { k: "Body", v: "Diecast metal" },
-    { k: "Stock", v: soldOut ? "Sold out" : `${product.stock_qty} pieces` },
+    { k: variants.length > 0 ? "Colours" : "Stock", v: variants.length > 0 ? String(variants.length) : soldOut ? "Sold out" : `${product.stock_qty} pieces` },
     { k: "Ships", v: "Across India" },
   ];
 
@@ -54,27 +55,14 @@ export default async function ProductPage({ params }: { params: Params }) {
         )}
       </nav>
 
+      <VariantProvider variants={variants}>
       <div className="grid items-start gap-8 md:grid-cols-2 md:gap-16">
-        {/* Gallery: swipe on phones, stacked on desktop */}
-        <div className="min-w-0 md:sticky md:top-28">
-          <div className="chip-rail snap-x snap-mandatory gap-0 md:flex md:flex-col md:gap-3 md:overflow-visible">
-            {images.map((src, i) => (
-              <div key={i} className="card-noir relative aspect-square w-full shrink-0 snap-center overflow-hidden md:aspect-[4/4.4]">
-                {src ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt={`${product.name}, view ${i + 1}`} className="h-full w-full object-cover" loading={i === 0 ? "eager" : "lazy"} />
-                ) : (
-                  <ProductArt accentColor={brand?.accent_color} scale={product.scale} className="h-full w-full" />
-                )}
-              </div>
-            ))}
-          </div>
-          {images.length > 1 && (
-            <p className="mt-3 text-center font-mono text-[9.5px] uppercase tracking-[0.24em] text-muted md:hidden">
-              Swipe · {images.length} views
-            </p>
-          )}
-        </div>
+        <ProductGallery
+          productImages={product.images}
+          name={product.name}
+          scale={product.scale}
+          accentColor={brand?.accent_color}
+        />
 
         <div className="min-w-0 px-4 sm:px-0">
           {brand && (
@@ -91,14 +79,18 @@ export default async function ProductPage({ params }: { params: Params }) {
             </p>
           )}
 
+          <VariantPicker />
+
           <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-5 border-y border-border py-5">
             <span className="font-display text-3xl text-foreground">{formatINR(product.price)}</span>
             {product.compare_at_price && product.compare_at_price > product.price && (
               <span className="font-mono text-sm text-muted line-through">{formatINR(product.compare_at_price)}</span>
             )}
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {soldOut ? "Currently unavailable" : product.stock_qty <= 3 ? `Only ${product.stock_qty} left` : `${product.stock_qty} in stock`}
-            </span>
+            {variants.length === 0 && (
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                {soldOut ? "Currently unavailable" : product.stock_qty <= 3 ? `Only ${product.stock_qty} left` : `${product.stock_qty} in stock`}
+              </span>
+            )}
             <div className="hidden w-full md:block lg:ml-auto lg:w-auto">
               <AddToCartButton product={product} brand={brand} />
             </div>
@@ -160,6 +152,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
         </div>
       </div>
+      </VariantProvider>
     </div>
   );
 }

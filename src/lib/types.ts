@@ -38,6 +38,9 @@ export type Product = {
 
 export type CartLine = {
   productId: string;
+  /** Selected colour/option, when the product has options. */
+  variantId?: string | null;
+  variantName?: string | null;
   slug: string;
   name: string;
   brandName: string;
@@ -150,4 +153,9 @@ export const FLAT_SHIPPING_FEE = 49;
 
 export function calculateShipping(subtotal: number): number {
   return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
+}
+
+/** One cart line per product + option pair. */
+export function cartLineKey(line: { productId: string; variantId?: string | null }) {
+  return `${line.productId}:${line.variantId ?? ""}`;
 }
