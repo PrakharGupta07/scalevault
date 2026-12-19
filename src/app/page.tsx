@@ -6,6 +6,7 @@ import {
   getNewArrivals,
   getBrandsByIds,
   getScaleCounts,
+  getVariantsForProducts,
 } from "@/lib/queries";
 import { ProductArt } from "@/components/ui/ProductArt";
 import { buttonClasses } from "@/components/ui/Button";
@@ -39,7 +40,10 @@ export default async function HomePage() {
   const brandIds = [
     ...new Set([...featured, ...newArrivals].map((p) => p.brand_id).filter((id): id is string => Boolean(id))),
   ];
-  const brandMap = await getBrandsByIds(brandIds);
+  const [brandMap, variantMap] = await Promise.all([
+    getBrandsByIds(brandIds),
+    getVariantsForProducts(newArrivals.map((p) => p.id)),
+  ]);
   const hero = featured[0] ?? newArrivals[0];
   const heroBrand = hero?.brand_id ? brandMap.get(hero.brand_id) : undefined;
   const totalLive = [...scaleCounts.values()].reduce((a, b) => a + b, 0);
@@ -173,7 +177,7 @@ export default async function HomePage() {
           <div className="chip-rail gap-3 px-4 pb-2 sm:px-6 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible lg:px-8">
             {newArrivals.slice(0, 8).map((p, i) => (
               <div key={p.id} className="w-[64vw] max-w-[280px] md:w-auto md:max-w-none">
-                <ProductCard product={p} brand={p.brand_id ? brandMap.get(p.brand_id) : null} priority={i < 2} />
+                <ProductCard product={p} brand={p.brand_id ? brandMap.get(p.brand_id) : null} priority={i < 2} variants={variantMap.get(p.id)} />
               </div>
             ))}
           </div>

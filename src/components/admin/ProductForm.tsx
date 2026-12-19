@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import type { DbBrand, DbCategory, DbProduct } from "@/lib/db-types";
+import type { DbBrand, DbCategory, DbProduct, DbProductVariant } from "@/lib/db-types";
 import { Button } from "@/components/ui/Button";
+import { VariantEditor, type VariantDraft } from "@/components/admin/VariantEditor";
 
 function slugify(text: string) {
   return text
@@ -18,15 +19,17 @@ export function ProductForm({
   brands,
   categories,
   product,
+  variants: initialVariants = [],
 }: {
   brands: DbBrand[];
   categories: DbCategory[];
   product?: DbProduct;
+  variants?: DbProductVariant[];
 }) {
   const router = useRouter();
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
-  const [brandId, setBrandId] = useState(product?.brand_id ?? brands[0]?.id ?? "");
+  const [brandId, setBrandId] = useState(product ? (product.brand_id ?? "") : (brands[0]?.id ?? ""));
   const [categoryId, setCategoryId] = useState(
     product?.category_id ?? categories[0]?.id ?? ""
   );
@@ -44,31 +47,41 @@ export function ProductForm({
     product?.is_limited_edition ?? false
   );
   const [status, setStatus] = useState(product?.status ?? "draft");
+  const [variants, setVariants] = useState<VariantDraft[]>(
+    initialVariants.map((v) => ({
+      id: v.id,
+      key: v.id,
+      name: v.name,
+      swatch: v.swatch ?? "#888888",
+      stock_qty: String(v.stock_qty),
+      images: v.images,
+    }))
+  );
+  const variantStock = variants.reduce((n, v) => n + (Number(v.stock_qty) || 0), 0);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function uploadImage(file: File): Promise<string | null> {
     setUploading(true);
     setError(null);
-
     const supabase = createClient();
     const path = `${Date.now()}-${slugify(file.name)}`;
-    const { error: uploadError } = await supabase.storage
-      .from("product-images")
-      .upload(path, file);
-
+    const { error: uploadError } = await supabase.storage.from("product-images").upload(path, file);
+    setUploading(false);
     if (uploadError) {
       setError(uploadError.message);
-      setUploading(false);
-      return;
+      return null;
     }
+    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }
 
-    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-    setImages((prev) => [...prev, data.publicUrl]);
-    setUploading(false);
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const url = await uploadImage(file);
+    if (url) setImages((prev) => [...prev, url]);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -86,24 +99,71 @@ export function ProductForm({
       story_blurb: storyBlurb,
       price: Number(price),
       compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
-      stock_qty: Number(stockQty),
+      stock_qty: variants.length > 0 ? variantStock : Number(stockQty),
       images,
       is_featured: isFeatured,
       is_limited_edition: isLimitedEdition,
       status,
     };
 
-    const supabase = createClient();
-    const { error } = product
-      ? await supabase.from("products").update(payload).eq("id", product.id)
-      : await supabase.from("products").insert(payload);
-
-    setSaving(false);
-
-    if (error) {
-      setError(error.message);
+    const names = variants.map((v) => v.name.trim().toLowerCase());
+    if (new Set(names).size !== names.length) {
+      setSaving(false);
+      setError("Each colour needs a different name.");
       return;
     }
+
+    const supabase = createClient();
+    const { data: saved, error } = product
+      ? await supabase.from("products").update(payload).eq("id", product.id).select("id").single<{ id: string }>()
+      : await supabase.from("products").insert(payload).select("id").single<{ id: string }>();
+
+    if (error || !saved) {
+      setSaving(false);
+      setError(error?.message ?? "Could not save the product.");
+      return;
+    }
+
+    // Sync colours: remove deleted ones, then save the rest in order.
+    const keepIds = variants.map((v) => v.id).filter((id): id is string => Boolean(id));
+    const removed = initialVariants.filter((v) => !keepIds.includes(v.id)).map((v) => v.id);
+    if (removed.length) {
+      const { error: delError } = await supabase.from("product_variants").delete().in("id", removed);
+      if (delError) {
+        setSaving(false);
+        setError(`Product saved, but colours could not be removed: ${delError.message}`);
+        return;
+      }
+    }
+    const rows = variants.map((v, i) => ({
+      ...(v.id ? { id: v.id } : {}),
+      product_id: saved.id,
+      name: v.name.trim(),
+      swatch: v.swatch,
+      stock_qty: Number(v.stock_qty) || 0,
+      images: v.images,
+      position: i,
+    }));
+    const existing = rows.filter((r) => "id" in r);
+    const fresh = rows.filter((r) => !("id" in r));
+    for (const [list, op] of [[existing, "upsert"], [fresh, "insert"]] as const) {
+      if (list.length === 0) continue;
+      const { error: vError } =
+        op === "upsert"
+          ? await supabase.from("product_variants").upsert(list)
+          : await supabase.from("product_variants").insert(list);
+      if (vError) {
+        setSaving(false);
+        setError(
+          vError.message.includes("product_variants")
+            ? "Product saved, but colours need the product_variants migration to be run in Supabase first."
+            : `Product saved, but colours could not be saved: ${vError.message}`
+        );
+        return;
+      }
+    }
+
+    setSaving(false);
 
     router.push("/admin/products");
     router.refresh();
@@ -144,6 +204,7 @@ export function ProductForm({
             onChange={(e) => setBrandId(e.target.value)}
             className={inputClasses}
           >
+            <option value="">No brand</option>
             {brands.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -224,14 +285,15 @@ export function ProductForm({
           />
         </div>
         <div>
-          <label className={labelClasses}>Stock Qty</label>
+          <label className={labelClasses}>Stock Qty{variants.length > 0 ? " (sum of colours)" : ""}</label>
           <input
             required
             type="number"
             min={0}
-            value={stockQty}
+            value={variants.length > 0 ? String(variantStock) : stockQty}
             onChange={(e) => setStockQty(e.target.value)}
-            className={inputClasses}
+            disabled={variants.length > 0}
+            className={`${inputClasses} disabled:opacity-60`}
           />
         </div>
       </div>
@@ -257,6 +319,11 @@ export function ProductForm({
           className="mt-3 text-sm text-muted"
         />
         {uploading && <p className="mt-1 text-xs text-muted">Uploading…</p>}
+      </div>
+
+      <div>
+        <label className={labelClasses}>Colours</label>
+        <VariantEditor value={variants} onChange={setVariants} onUpload={uploadImage} uploading={uploading} />
       </div>
 
       <div className="flex flex-wrap gap-6">

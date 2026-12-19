@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { CartLine } from "@/lib/types";
-import { calculateShipping } from "@/lib/types";
+import { calculateShipping, cartLineKey } from "@/lib/types";
 
 const STORAGE_KEY = "scalevault_cart_v2";
 
@@ -21,8 +21,9 @@ type CartContextValue = {
   shippingFee: number;
   total: number;
   addItem: (item: Omit<CartLine, "qty">, qty?: number) => void;
-  removeItem: (productId: string) => void;
-  setQty: (productId: string, qty: number) => void;
+  /** key = cartLineKey(line) */
+  removeItem: (key: string) => void;
+  setQty: (key: string, qty: number) => void;
   clear: () => void;
 };
 
@@ -48,25 +49,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [lines, hydrated]);
 
   const addItem = useCallback((item: Omit<CartLine, "qty">, qty = 1) => {
+    const key = cartLineKey(item);
     setLines((prev) => {
-      const existing = prev.find((l) => l.productId === item.productId);
+      const existing = prev.find((l) => cartLineKey(l) === key);
       if (existing) {
         return prev.map((l) =>
-          l.productId === item.productId ? { ...l, qty: l.qty + qty } : l
+          cartLineKey(l) === key ? { ...l, qty: Math.min(l.qty + qty, l.stockQty) } : l
         );
       }
       return [...prev, { ...item, qty }];
     });
   }, []);
 
-  const removeItem = useCallback((productId: string) => {
-    setLines((prev) => prev.filter((l) => l.productId !== productId));
+  const removeItem = useCallback((key: string) => {
+    setLines((prev) => prev.filter((l) => cartLineKey(l) !== key));
   }, []);
 
-  const setQty = useCallback((productId: string, qty: number) => {
+  const setQty = useCallback((key: string, qty: number) => {
     setLines((prev) => {
-      if (qty <= 0) return prev.filter((l) => l.productId !== productId);
-      return prev.map((l) => (l.productId === productId ? { ...l, qty } : l));
+      if (qty <= 0) return prev.filter((l) => cartLineKey(l) !== key);
+      return prev.map((l) => (cartLineKey(l) === key ? { ...l, qty } : l));
     });
   }, []);
 

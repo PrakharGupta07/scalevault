@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getProducts, getBrandsByIds, getBrands, getCategories } from "@/lib/queries";
+import { getProducts, getBrandsByIds, getBrands, getCategories, getVariantsForProducts } from "@/lib/queries";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { PRICE_BANDS } from "@/lib/price-bands";
@@ -49,7 +49,10 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
   });
 
   const brandIds = [...new Set(products.map((p) => p.brand_id).filter((id): id is string => Boolean(id)))];
-  const brandMap = await getBrandsByIds(brandIds);
+  const [brandMap, variantMap] = await Promise.all([
+    getBrandsByIds(brandIds),
+    getVariantsForProducts(products.map((p) => p.id)),
+  ]);
 
   const brandName = params.brand ? brands.find((b) => b.slug === params.brand)?.name : undefined;
   const categoryName = params.category ? categories.find((c) => c.slug === params.category)?.name : undefined;
@@ -93,6 +96,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
               key={product.id}
               product={product}
               priority={i < 4}
+              variants={variantMap.get(product.id)}
               brand={product.brand_id ? brandMap.get(product.brand_id) : null}
             />
           ))}

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getBrandBySlug, getProducts } from "@/lib/queries";
+import { getBrandBySlug, getProducts, getVariantsForProducts } from "@/lib/queries";
 import { ProductCard } from "@/components/shop/ProductCard";
 
 type Params = Promise<{ slug: string }>;
@@ -21,6 +21,7 @@ export default async function BrandPage({ params }: { params: Params }) {
   if (!brand) notFound();
 
   const brandProducts = await getProducts({ brandSlug: slug });
+  const variantMap = await getVariantsForProducts(brandProducts.map((p) => p.id));
 
   return (
     <div>
@@ -53,7 +54,7 @@ export default async function BrandPage({ params }: { params: Params }) {
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
             {brandProducts.map((product) => (
-              <ProductCard key={product.id} product={product} brand={brand} />
+              <ProductCard key={product.id} product={product} brand={brand} variants={variantMap.get(product.id)} />
             ))}
           </div>
         )}

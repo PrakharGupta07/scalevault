@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { DbBrand, DbCategory, DbProduct } from "@/lib/db-types";
+import type { DbBrand, DbCategory, DbProduct, DbProductVariant } from "@/lib/db-types";
 
 export async function getBrands() {
   const supabase = await createClient();
@@ -173,4 +173,31 @@ export async function getScaleCounts() {
   const counts = new Map<string, number>();
   (data ?? []).forEach((r) => counts.set(r.scale, (counts.get(r.scale) ?? 0) + 1));
   return counts;
+}
+
+/** Options (colours) for one product, in display order. Empty if none or table missing. */
+export async function getVariants(productId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("product_variants")
+    .select("*")
+    .eq("product_id", productId)
+    .order("position")
+    .returns<DbProductVariant[]>();
+  return data ?? [];
+}
+
+/** Options for many products at once, grouped by product id (for listing swatches). */
+export async function getVariantsForProducts(productIds: string[]) {
+  const map = new Map<string, DbProductVariant[]>();
+  if (productIds.length === 0) return map;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("product_variants")
+    .select("*")
+    .in("product_id", productIds)
+    .order("position")
+    .returns<DbProductVariant[]>();
+  (data ?? []).forEach((v) => map.set(v.product_id, [...(map.get(v.product_id) ?? []), v]));
+  return map;
 }

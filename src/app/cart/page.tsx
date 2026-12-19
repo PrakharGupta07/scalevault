@@ -6,7 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { ProductArt } from "@/components/ui/ProductArt";
 import { formatINR } from "@/lib/format";
 import { buttonClasses } from "@/components/ui/Button";
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/types";
+import { FREE_SHIPPING_THRESHOLD, cartLineKey } from "@/lib/types";
 
 export default function CartPage() {
   const { lines, hydrated, subtotal, shippingFee, total, setQty, removeItem } = useCart();
@@ -46,7 +46,7 @@ export default function CartPage() {
       <div className="panel divide-y divide-border">
         {lines.map((line) => (
           <div
-            key={line.productId}
+            key={cartLineKey(line)}
             className="flex gap-4 p-4"
           >
             <Link href={`/product/${line.slug}`} className="h-24 w-24 shrink-0">
@@ -71,11 +71,11 @@ export default function CartPage() {
                     {line.name}
                   </Link>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                    {line.brandName}
+                    {[line.brandName, line.variantName].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <button
-                  onClick={() => removeItem(line.productId)}
+                  onClick={() => removeItem(cartLineKey(line))}
                   aria-label="Remove item"
                   className="text-muted hover:text-danger"
                 >
@@ -85,7 +85,7 @@ export default function CartPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center border border-border">
                   <button
-                    onClick={() => setQty(line.productId, line.qty - 1)}
+                    onClick={() => setQty(cartLineKey(line), line.qty - 1)}
                     className="p-2 text-muted hover:text-accent"
                     aria-label="Decrease quantity"
                   >
@@ -94,7 +94,7 @@ export default function CartPage() {
                   <span className="w-7 text-center text-sm">{line.qty}</span>
                   <button
                     onClick={() =>
-                      setQty(line.productId, Math.min(line.stockQty, line.qty + 1))
+                      setQty(cartLineKey(line), Math.min(line.stockQty, line.qty + 1))
                     }
                     className="p-2 text-muted hover:text-accent"
                     aria-label="Increase quantity"

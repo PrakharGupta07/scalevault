@@ -6,6 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { trackAddToCart } from "@/lib/analytics-events";
 import { Button } from "@/components/ui/Button";
 import type { DbBrand, DbProduct } from "@/lib/db-types";
+import { useVariant } from "./VariantContext";
 
 export function AddToCartButton({
   product,
@@ -17,23 +18,29 @@ export function AddToCartButton({
   compact?: boolean;
 }) {
   const { addItem } = useCart();
+  const { variants, selected } = useVariant();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const soldOut = product.status === "sold_out" || product.stock_qty === 0;
+  const hasOptions = variants.length > 0;
+  const available = hasOptions ? (selected?.stock_qty ?? 0) : product.stock_qty;
+  const soldOut = product.status === "sold_out" || product.stock_qty === 0 || available <= 0;
+  const maxQty = Math.max(1, available);
 
   function handleAdd() {
     addItem(
       {
         productId: product.id,
+        variantId: selected?.id ?? null,
+        variantName: selected?.name ?? null,
         slug: product.slug,
         name: product.name,
         brandName: brand?.name ?? "",
         accentColor: brand?.accent_color ?? "#d4af6a",
-        image: product.images[0] ?? null,
+        image: selected?.images[0] ?? product.images[0] ?? null,
         price: product.price,
-        stockQty: product.stock_qty,
+        stockQty: available,
       },
-      qty
+      Math.min(qty, maxQty)
     );
     trackAddToCart({
       item_id: product.id,
@@ -41,6 +48,7 @@ export function AddToCartButton({
       item_brand: brand?.name,
       price: product.price,
       quantity: qty,
+      item_variant: selected?.name,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
@@ -49,7 +57,7 @@ export function AddToCartButton({
   if (soldOut) {
     return (
       <Button variant="secondary" size="lg" disabled className="w-full">
-        Sold Out
+        {hasOptions && selected && product.stock_qty > 0 ? `Sold out in ${selected.name}` : "Sold out"}
       </Button>
     );
   }
@@ -73,10 +81,10 @@ export function AddToCartButton({
         >
           <Minus size={14} />
         </button>
-        <span className="w-8 text-center text-sm">{qty}</span>
+        <span className="w-8 text-center text-sm">{Math.min(qty, maxQty)}</span>
         <button
           type="button"
-          onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}
+          onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
           className="p-3.5 text-muted hover:text-accent"
           aria-label="Increase quantity"
         >
